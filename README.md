@@ -64,6 +64,8 @@ La API devuelve `400` para datos incorrectos, `401` para credenciales incorrecta
 4. Haz login otra vez, espera **35 segundos** y ejecuta **03 Listar con token vencido después de 35 segundos**. Debe devolver `401` con `{"mensaje":"Token expirado"}`.
 5. La carpeta **03 Casos de autenticación** también incluye consultas sin token y con un token inválido que deben devolver `401`.
 
+También puedes ejecutar `npm test` para comprobar el límite de 30 segundos del JWT y la persistencia del CRUD en un archivo JSON temporal. Estas pruebas usan un usuario simulado para comprobar el login sin conectarse a MySQL.
+
 ## Sustentación
 
 Muestra cómo `server.js` arranca Express y `src/app.js` aplica el middleware a las rutas de productos. En `src/models/users.model.js`, muestra la consulta que une usuarios, roles y estados. En `src/config/jwt.js`, señala los 30 segundos de vigencia. Abre `src/models/products.model.js` y `data/products.json` para explicar dónde se guardan los productos. Cierra con el CRUD en Postman y la consulta que devuelve `401` después de vencer el JWT.
