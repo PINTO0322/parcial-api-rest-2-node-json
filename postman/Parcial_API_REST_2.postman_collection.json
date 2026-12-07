@@ -2,7 +2,7 @@
   "info": {
     "name": "Parcial API REST 2 - Node.js, MySQL, JSON y JWT",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Ejecutar Login, la carpeta Productos y la prueba de expiración con un token recién generado."
+    "description": "# API REST de productos\n\nParcial ADSO en Node.js y Express. MySQL almacena usuarios, roles y estados. El catálogo se guarda en `data/products.json`. Las rutas de productos requieren un JWT válido durante **30 segundos**.\n\n## Antes de probar\nSigue las instrucciones de instalación del README y ejecuta la API en tu equipo. `baseUrl` apunta a `http://127.0.0.1:3001`. Configura los valores locales de `correo` y `password` con el usuario creado mediante `npm run db:seed`.\n\n## Orden de ejecución\n1. Envía **01 Login**. Espera `200 OK` y verifica `expiresIn: 30`. Postman guarda `token`.\n2. Ejecuta **02 Productos** con el token vigente. El POST guarda `productoId` y los resultados esperados son `201`, `200`, `200`, `200`, `204` y `404`.\n3. Haz login de nuevo, espera **35 segundos** y ejecuta **03 Listar con token vencido**. Debes obtener `401` con `Token expirado`.\n\nLos cuerpos de respuesta son ejemplos. [Repositorio e instalación](https://github.com/PINTO0322/parcial-api-rest-2-node-json)."
   },
   "auth": {
     "type": "bearer",
@@ -62,7 +62,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Valida el correo y la contraseña contra MySQL. Con una cuenta activa, devuelve el JWT, el rol y la vigencia en segundos. Usa los valores locales de la colección."
           },
           "event": [
             {
@@ -92,9 +93,148 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/auth/login",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"correo\": \"aprendiz@example.com\",\n  \"password\": \"CONTRASENA_DE_PRUEBA\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"token\": \"JWT_DE_EJEMPLO\",\n  \"expiresIn\": 30,\n  \"rol\": \"usuario\"\n}"
+            },
+            {
+              "name": "400 Bad Request",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/auth/login",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"correo\": \"aprendiz@example.com\",\n  \"password\": \"CONTRASENA_DE_PRUEBA\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"mensaje\": \"Ingresa un correo y una contraseña válidos\"\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/auth/login",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"correo\": \"aprendiz@example.com\",\n  \"password\": \"CONTRASENA_DE_PRUEBA\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"mensaje\": \"Credenciales incorrectas\"\n}"
+            },
+            {
+              "name": "403 Forbidden",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/auth/login",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"correo\": \"aprendiz@example.com\",\n  \"password\": \"CONTRASENA_DE_PRUEBA\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"mensaje\": \"Usuario inactivo\"\n}"
+            }
           ]
         }
-      ]
+      ],
+      "description": "Inicio de sesión con las credenciales del usuario de prueba de MySQL. La solicitud guarda el JWT en la colección."
     },
     {
       "name": "02 Productos",
@@ -113,7 +253,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Crea un producto en el catálogo JSON. Envía `nombre`, `precio` y `stock`. El precio admite hasta dos decimales y el stock debe ser un entero no negativo."
           },
           "event": [
             {
@@ -130,6 +271,34 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": "{{baseUrl}}/api/products",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Filtro de aceite\",\n  \"precio\": 25000.5,\n  \"stock\": 10\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 1,\n  \"nombre\": \"Filtro de aceite\",\n  \"precio\": 25000.5,\n  \"stock\": 10\n}"
+            }
           ]
         },
         {
@@ -137,7 +306,8 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/products"
+            "url": "{{baseUrl}}/api/products",
+            "description": "Devuelve el listado de productos. Un catálogo vacío devuelve `[]`."
           },
           "event": [
             {
@@ -153,6 +323,25 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/products"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"id\": 1,\n    \"nombre\": \"Filtro de aceite\",\n    \"precio\": 25000.5,\n    \"stock\": 10\n  }\n]"
+            }
           ]
         },
         {
@@ -160,7 +349,8 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/products/{{productoId}}"
+            "url": "{{baseUrl}}/api/products/{{productoId}}",
+            "description": "Devuelve el producto cuyo ID está en `productoId`."
           },
           "event": [
             {
@@ -174,6 +364,42 @@
                   "});"
                 ]
               }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/products/{{productoId}}"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 1,\n  \"nombre\": \"Filtro de aceite\",\n  \"precio\": 25000.5,\n  \"stock\": 10\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/products/{{productoId}}"
+              },
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"mensaje\": \"Producto no encontrado\"\n}"
             }
           ]
         },
@@ -191,7 +417,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Actualiza el producto indicado por `productoId`. Envía `nombre`, `precio` y `stock`."
           },
           "event": [
             {
@@ -206,6 +433,60 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": "{{baseUrl}}/api/products/{{productoId}}",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Filtro de aceite\",\n  \"precio\": 28000,\n  \"stock\": 8\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 1,\n  \"nombre\": \"Filtro de aceite\",\n  \"precio\": 28000,\n  \"stock\": 8\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": "{{baseUrl}}/api/products/{{productoId}}",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Filtro de aceite\",\n  \"precio\": 28000,\n  \"stock\": 8\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"mensaje\": \"Producto no encontrado\"\n}"
+            }
           ]
         },
         {
@@ -213,7 +494,8 @@
           "request": {
             "method": "DELETE",
             "header": [],
-            "url": "{{baseUrl}}/api/products/{{productoId}}"
+            "url": "{{baseUrl}}/api/products/{{productoId}}",
+            "description": "Elimina el producto indicado por `productoId`. Si se elimina, devuelve `204` con el cuerpo vacío."
           },
           "event": [
             {
@@ -225,6 +507,37 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "204 No Content",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": "{{baseUrl}}/api/products/{{productoId}}"
+              },
+              "status": "No Content",
+              "code": 204,
+              "header": [],
+              "body": ""
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": "{{baseUrl}}/api/products/{{productoId}}"
+              },
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"mensaje\": \"Producto no encontrado\"\n}"
+            }
           ]
         },
         {
@@ -232,7 +545,8 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/products/{{productoId}}"
+            "url": "{{baseUrl}}/api/products/{{productoId}}",
+            "description": "Consulta el mismo ID tras ejecutar DELETE. El `404` confirma que el producto se eliminó."
           },
           "event": [
             {
@@ -244,9 +558,29 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/products/{{productoId}}"
+              },
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"mensaje\": \"Producto no encontrado\"\n}"
+            }
           ]
         }
-      ]
+      ],
+      "description": "Operaciones del catálogo JSON. Todas requieren el JWT del login. La creación guarda el ID para las pruebas siguientes."
     },
     {
       "name": "03 Casos de autenticación",
@@ -259,7 +593,8 @@
             "url": "{{baseUrl}}/api/products",
             "auth": {
               "type": "noauth"
-            }
+            },
+            "description": "Envía la consulta sin encabezado de autorización."
           },
           "event": [
             {
@@ -270,6 +605,28 @@
                   "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
                 ]
               }
+            }
+          ],
+          "response": [
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/products",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"mensaje\": \"Envía un token Bearer\"\n}"
             }
           ]
         },
@@ -288,7 +645,8 @@
                   "type": "string"
                 }
               ]
-            }
+            },
+            "description": "Envía una cadena de prueba que no es un JWT válido."
           },
           "event": [
             {
@@ -301,6 +659,35 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/products",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "token-invalido",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"mensaje\": \"Token inválido\"\n}"
+            }
           ]
         },
         {
@@ -308,7 +695,8 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/products"
+            "url": "{{baseUrl}}/api/products",
+            "description": "Haz login, espera **35 segundos** y envía esta solicitud usando el mismo token."
           },
           "event": [
             {
@@ -323,9 +711,29 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/products"
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"mensaje\": \"Token expirado\"\n}"
+            }
           ]
         }
-      ]
+      ],
+      "description": "Pruebas de acceso sin token, con un token inválido y con un token vencido."
     }
   ]
 }
